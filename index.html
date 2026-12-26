@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0d0a1a">
+  <title>LUMEN — Keeper of the Harmattan</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="app" aria-label="Lumen game">
+    <canvas id="game" aria-label="Game arena"></canvas>
+
+    <!-- In-game HUD -->
+    <section id="hud" class="hidden" aria-live="off">
+      <div class="hud-top">
+        <div class="hud-card hud-score">
+          <span class="hud-label">Light</span>
+          <strong id="score">0</strong>
+          <span class="hud-sub">Wave <b id="wave">1</b></span>
+        </div>
+        <div class="hud-card hud-chain" id="chain-box">
+          <span class="hud-label">Chain</span>
+          <strong id="mult">×1</strong>
+          <div class="bar"><i id="chain-bar"></i></div>
+          <span class="hud-sub"><b id="chain-count">0</b> embers</span>
+        </div>
+        <div class="hud-tools">
+          <button id="btn-mute" class="icon-btn" aria-label="Toggle sound" title="Sound">♪</button>
+          <button id="btn-pause" class="icon-btn" aria-label="Pause" title="Pause">Ⅱ</button>
+        </div>
+      </div>
+
+      <div class="hud-bottom">
+        <div class="hud-card hud-hearts" id="hearts" aria-label="Hearts remaining"></div>
+        <div class="hud-card hud-quota">
+          <span class="hud-label">Wave <b id="wave-quota-label">1</b></span>
+          <div class="bar quota"><i id="quota-bar"></i></div>
+          <span class="hud-sub"><b id="quota-text">0/10</b> embers</span>
+        </div>
+        <div id="powerups" class="powerups"></div>
+      </div>
+    </section>
+
+    <!-- Touch controls (coarse pointers only) -->
+    <section id="touch-ui" class="hidden" aria-label="Touch controls">
+      <button id="btn-pulse" class="touch-btn pulse" aria-label="Pulse">Pulse</button>
+      <button id="btn-dash" class="touch-btn dash" aria-label="Dash">Dash</button>
+    </section>
+
+    <!-- Title -->
+    <section id="screen-title" class="screen">
+      <div class="panel title-panel">
+        <p class="eyebrow">A lantern against the long dark</p>
+        <h1 class="logo">LUMEN</h1>
+        <p class="tagline">Keeper of the Harmattan</p>
+        <div class="stat-row">
+          <div><span>Best light</span><strong id="title-best">0</strong></div>
+          <div><span>Best wave</span><strong id="title-best-wave">1</strong></div>
+        </div>
+        <div class="actions">
+          <button id="btn-play" class="btn primary">Play</button>
+          <button id="btn-how" class="btn ghost">How to Play</button>
+        </div>
+        <button id="btn-sound-title" class="text-btn" aria-pressed="false">Sound: On</button>
+        <p class="fine">Move with WASD / arrows or drag. Space pulses. Shift dashes.</p>
+      </div>
+    </section>
+
+    <!-- How to play -->
+    <section id="screen-how" class="screen hidden">
+      <div class="panel how-panel">
+        <p class="eyebrow">Field guide</p>
+        <h2>How to Play</h2>
+        <div class="how-grid">
+          <article>
+            <h3>Move</h3>
+            <p><b>Keys:</b> WASD or arrow keys. <b>Mouse:</b> hold left to steer toward the pointer. <b>Touch:</b> drag anywhere — a joystick appears under your thumb.</p>
+          </article>
+          <article>
+            <h3>Pulse &amp; Dash</h3>
+            <p><b>Pulse:</b> Space, left click, or the Pulse button — bursts light around you, burns nearby Gloomlings and feeds the wave. <b>Dash:</b> Shift, right click, or the Dash button.</p>
+          </article>
+          <article>
+            <h3>Embers &amp; chain</h3>
+            <p>Collect glowing embers to clear the wave. Quick pickups build the <b>Light Chain</b> up to ×8. A hit breaks the chain and costs one heart.</p>
+          </article>
+          <article>
+            <h3>Power-ups</h3>
+            <p><b>Magnet</b> pulls embers in. <b>Wide Pulse</b> makes your next pulses bigger. <b>Slow Dusk</b> slows Gloomlings.</p>
+          </article>
+          <article>
+            <h3>The Long Dark</h3>
+            <p>Every fifth wave a boss shade arrives. Hit it with three pulses; it splits into two Gloomlings when it falls.</p>
+          </article>
+          <article>
+            <h3>Pause</h3>
+            <p>Press P or Esc, or tap the pause button. Your best score is saved on this device.</p>
+          </article>
+        </div>
+        <div class="actions">
+          <button id="btn-how-back" class="btn primary">Back</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pause -->
+    <section id="screen-pause" class="screen hidden">
+      <div class="panel small-panel">
+        <p class="eyebrow">The night waits</p>
+        <h2>Paused</h2>
+        <div class="actions vertical">
+          <button id="btn-resume" class="btn primary">Resume</button>
+          <button id="btn-restart" class="btn ghost">Restart Run</button>
+          <button id="btn-quit" class="btn ghost">Quit to Title</button>
+        </div>
+        <button id="btn-sound-pause" class="text-btn" aria-pressed="false">Sound: On</button>
+      </div>
+    </section>
+
+    <!-- Game over -->
+    <section id="screen-over" class="screen hidden">
+      <div class="panel small-panel">
+        <p class="eyebrow">The dark closes in</p>
+        <h2>The Light Fades</h2>
+        <p id="over-newbest" class="badge hidden">New Best</p>
+        <div class="stat-row">
+          <div><span>Final light</span><strong id="over-score">0</strong></div>
+          <div><span>Wave reached</span><strong id="over-wave">1</strong></div>
+          <div><span>Best light</span><strong id="over-best">0</strong></div>
+        </div>
+        <div class="actions vertical">
+          <button id="btn-again" class="btn primary">Play Again</button>
+          <button id="btn-title" class="btn ghost">Title</button>
+        </div>
+      </div>
+    </section>
+
+    <p id="fatal" class="hidden" role="alert"></p>
+  </main>
+
+  <script src="js/audio.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
